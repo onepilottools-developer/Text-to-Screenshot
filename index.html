@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Text to Image Converter</title>
+    <!-- Library for screenshot -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --hover-color: #4338ca;
+            --bg-color: #f9fafb;
+            --card-bg: #ffffff;
+            --text-main: #1f2937;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: var(--text-main);
+        }
+
+        .container {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            width: 90%;
+            max-width: 600px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        h1 {
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: #111;
+        }
+
+        /* Input Area */
+        #input-section textarea {
+            width: 100%;
+            height: 150px;
+            padding: 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 16px;
+            resize: none;
+            outline: none;
+            transition: border-color 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        #input-section textarea:focus {
+            border-color: var(--primary-color);
+        }
+
+        /* Preview Card */
+        #preview-wrap {
+            display: none;
+            margin-top: 20px;
+        }
+
+        #capture-area {
+            background: white;
+            padding: 40px;
+            border-radius: 8px;
+            min-height: 100px;
+            display: inline-block;
+            width: 100%;
+            box-sizing: border-box;
+            border: 1px solid #eee;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            word-wrap: break-word;
+            text-align: left;
+            font-size: 20px;
+            line-height: 1.6;
+        }
+
+        /* Buttons */
+        .btn-group {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .generate-btn {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .generate-btn:hover {
+            background-color: var(--hover-color);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(79, 70, 229, 0.4);
+        }
+
+        .reset-btn {
+            background-color: #ef4444;
+            color: white;
+            display: none;
+        }
+
+        .reset-btn:hover {
+            background-color: #dc2626;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(239, 68, 68, 0.4);
+        }
+
+        .download-btn {
+            background-color: #10b981;
+            color: white;
+            display: none;
+        }
+
+        .download-btn:hover {
+            background-color: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(16, 185, 129, 0.4);
+        }
+
+        /* Footer Credits */
+        .footer {
+            margin-top: 20px;
+            font-size: 12px;
+            color: #9ca3af;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Text to Screenshot</h1>
+
+        <!-- Text Input Section -->
+        <div id="input-section">
+            <textarea id="textInput" placeholder="Yahan apna text likhein..."></textarea>
+            <div class="btn-group">
+                <button class="generate-btn" onclick="showPreview()">Preview Image</button>
+            </div>
+        </div>
+
+        <!-- Preview & Output Section -->
+        <div id="preview-wrap">
+            <div id="capture-area">
+                <span id="renderedText"></span>
+            </div>
+            
+            <div class="btn-group">
+                <button id="downloadBtn" class="download-btn" onclick="downloadImage()">Download PNG</button>
+                <button id="resetBtn" class="reset-btn" onclick="resetAll()">Convert Another Image</button>
+            </div>
+        </div>
+
+        <div class="footer">Created with ❤️ for you</div>
+    </div>
+
+    <script>
+        const textInput = document.getElementById('textInput');
+        const renderedText = document.getElementById('renderedText');
+        const inputSection = document.getElementById('input-section');
+        const previewWrap = document.getElementById('preview-wrap');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const resetBtn = document.getElementById('resetBtn');
+
+        function showPreview() {
+            const text = textInput.value.trim();
+            
+            if (text === "") {
+                alert("Bhai kuch text to likho!");
+                return;
+            }
+
+            // Text ko render karein (new lines handle karne k liye replace use kiya hai)
+            renderedText.innerText = text;
+            
+            // UI Switch karein
+            inputSection.style.display = "none";
+            previewWrap.style.display = "block";
+            downloadBtn.style.display = "inline-block";
+            resetBtn.style.display = "inline-block";
+        }
+
+        function downloadImage() {
+            const captureArea = document.getElementById('capture-area');
+            
+            // html2canvas options for high quality
+            html2canvas(captureArea, {
+                backgroundColor: "#ffffff",
+                scale: 2, // Image quality barhanay k liye
+                logging: false,
+                useCORS: true
+            }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = 'screenshot-by-ai.png';
+                link.href = canvas.toDataURL("image/png");
+                link.click();
+            });
+        }
+
+        function resetAll() {
+            // Form reset karein
+            textInput.value = "";
+            renderedText.innerText = "";
+            
+            // UI wapis layein
+            inputSection.style.display = "block";
+            previewWrap.style.display = "none";
+            downloadBtn.style.display = "none";
+            resetBtn.style.display = "none";
+        }
+    </script>
+
+</body>
+</html>
